@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08111f">
+    <title>CyberSentry AI | Alerts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='cyber-backgrounds.css') }}">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #08111f;
+            --sidebar: #0c1829;
+            --panel: #101e31;
+            --border: #263b55;
+            --text: #edf4fc;
+            --muted: #91a4bc;
+            --green: #42e8b4;
+            --cyan: #66c9ff;
+            --amber: #ffca70;
+            --red: #ff7885;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
+        .layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
+        .sidebar { display: flex; flex-direction: column; gap: 30px; padding: 25px 17px; border-right: 1px solid var(--border); background: var(--sidebar); }
+        .brand { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 700; text-decoration: none; }
+        .brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: rgba(66,232,180,.12); color: var(--green); font-size: 22px; }
+        .nav-caption { margin: 0 0 10px 10px; color: #7589a2; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .nav { display: grid; gap: 5px; }
+        .nav a { display: flex; align-items: center; gap: 11px; padding: 11px; border-radius: 9px; color: #aebdd0; font-size: 13px; text-decoration: none; }
+        .nav a:hover, .nav a.active { background: rgba(66,232,180,.1); color: var(--green); }
+        .nav-icon { width: 20px; text-align: center; }
+        .sidebar-note { margin-top: auto; padding: 13px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .sidebar-note strong { display: block; margin-bottom: 5px; color: var(--amber); font-size: 12px; }
+        main { min-width: 0; padding: 25px clamp(17px, 3.5vw, 44px) 36px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 19px; border-bottom: 1px solid var(--border); }
+        .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 11px; }
+        h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); }
+        .user-box { display: flex; align-items: center; gap: 10px; }
+        .avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #1b3851; color: var(--green); font-weight: 700; }
+        .user-name { margin: 0 0 3px; font-size: 12px; font-weight: 700; }
+        .user-role { margin: 0; color: var(--muted); font-size: 10px; }
+        .intro { margin: 22px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+        .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+        .summary-card { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+        .summary-label { color: var(--muted); font-size: 10px; }
+        .summary-value { margin: 9px 0 0; font-size: 22px; font-weight: 700; }
+        .sound-panel { margin: 18px 0; padding: 15px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+        .sound-heading { margin: 0 0 12px; font-size: 14px; }
+        .sound-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .sound-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 12px; }
+        .sound-toggle input { accent-color: var(--green); width: 17px; height: 17px; }
+        .sound-button, .sound-controls select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: #08111f; color: var(--text); font-size: 11px; cursor: pointer; }
+        .sound-button:hover { border-color: var(--green); color: var(--green); }
+        .volume-control { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+        .volume-control input { width: 120px; accent-color: var(--green); }
+        .sound-indicator { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+        .sound-indicator::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+        .sound-indicator.enabled::before { background: var(--green); box-shadow: 0 0 8px rgba(66,232,180,.7); }
+        .sound-status { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .sound-status.error { color: #ffb6be; }
+        .live-alerts { display: grid; gap: 9px; margin: 14px 0; }
+        .live-alert { padding: 13px 15px; border: 1px solid rgba(102,201,255,.35); border-radius: 9px; background: rgba(16,30,49,.96); }
+        .live-alert.high { border-color: rgba(255,202,112,.65); }
+        .live-alert.critical { border-color: rgba(255,120,133,.8); background: rgba(73,24,39,.48); box-shadow: 0 0 22px rgba(255,70,95,.12); }
+        .live-alert-title { margin: 0 0 6px; font-size: 12px; font-weight: 700; }
+        .live-alert-copy { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+        .live-alert-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+        .live-alert-actions form { margin: 0; }
+        .live-alert-actions button { padding: 6px 9px; border: 1px solid var(--border); border-radius: 6px; background: rgba(8,17,31,.7); color: var(--text); font-size: 10px; cursor: pointer; }
+        .live-alert-actions button:hover { border-color: var(--green); color: var(--green); }
+        .green { color: var(--green); }
+        .cyan { color: var(--cyan); }
+        .amber { color: var(--amber); }
+        .red { color: var(--red); }
+        .flash-list { display: grid; gap: 8px; margin: 14px 0; }
+        .flash { padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-size: 13px; }
+        .flash.error { border-color: rgba(255,120,133,.4); color: #ffb6be; }
+        .flash.success { border-color: rgba(66,232,180,.35); color: #a7f2d8; }
+        .panel { overflow: hidden; border: 1px solid var(--border); border-radius: 11px; background: var(--panel); }
+        .filters { display: grid; grid-template-columns: minmax(160px, 1fr) 150px 150px auto auto; gap: 8px; margin-bottom: 12px; }
+        .filters input, .filters select, .filter-button, .clear-link {
+            min-width: 0;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #08111f;
+            color: var(--text);
+            font-size: 11px;
+        }
+        .filter-button, .clear-link { display: inline-flex; align-items: center; justify-content: center; background: #14253b; cursor: pointer; text-decoration: none; }
+        .filter-button:hover, .clear-link:hover { border-color: var(--green); color: var(--green); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px 11px; border-bottom: 1px solid rgba(38,59,85,.72); vertical-align: top; font-size: 11px; }
+        th { color: var(--muted); font-size: 9px; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: 0; }
+        td.description { min-width: 230px; max-width: 390px; white-space: normal; line-height: 1.5; }
+        td.time { min-width: 140px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+        .badge { display: inline-block; padding: 4px 7px; border-radius: 20px; background: rgba(102,201,255,.1); color: var(--cyan); font-size: 9px; white-space: nowrap; }
+        .badge.Low, .badge.Resolved { background: rgba(66,232,180,.1); color: var(--green); }
+        .badge.Medium, .badge.Moderate { background: rgba(102,201,255,.1); color: var(--cyan); }
+        .badge.High, .badge.Acknowledged { background: rgba(255,202,112,.1); color: var(--amber); }
+        .badge.Critical { background: rgba(255,120,133,.1); color: var(--red); }
+        .actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 148px; }
+        .actions form { margin: 0; }
+        .action-button { padding: 7px 8px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text); font-size: 10px; cursor: pointer; }
+        a.action-button { display: inline-block; text-decoration: none; }
+        .action-button:hover { border-color: var(--green); color: var(--green); }
+        .details-toggle { margin-bottom: 5px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; color: var(--cyan); font-size: 10px; cursor: pointer; list-style: none; }
+        .details-toggle::-webkit-details-marker { display: none; }
+        details[open] .details-toggle { margin-bottom: 7px; }
+        .details-copy { min-width: 180px; max-width: 300px; color: var(--muted); white-space: normal; font-size: 10px; line-height: 1.45; }
+        .empty { padding: 30px 15px; color: var(--muted); font-size: 12px; text-align: center; }
+        footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 23px; padding-top: 15px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+        .logout { padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px; background: transparent; color: var(--text); cursor: pointer; }
+        .logout:hover { border-color: var(--green); color: var(--green); }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { gap: 13px; padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--border); }
+            .nav { display: flex; overflow-x: auto; }
+            .nav a { flex: 0 0 auto; padding: 9px; }
+            .nav-caption, .sidebar-note { display: none; }
+            main { padding-top: 17px; }
+        }
+        @media (max-width: 950px) { .filters { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 760px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 430px) { .user-details { display: none; } .filters { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body class="theme-alerts">
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon" aria-hidden="true">⌁</span><span>CyberSentry AI</span></a>
+            <nav aria-label="Main navigation">
+                <p class="nav-caption">Workspace</p>
+                <div class="nav">
+                    <a href="{{ url_for('dashboard') }}"><span class="nav-icon">▦</span>Dashboard</a>
+                    <a href="{{ url_for('security_events') }}"><span class="nav-icon">◉</span>Security Events</a>
+                    <a href="{{ url_for('threat_detection') }}"><span class="nav-icon">⌕</span>Threat Detection</a>
+                    <a class="active" href="{{ url_for('alerts') }}"><span class="nav-icon">⚑</span>Alerts</a>
+                    <a href="{{ url_for('incidents') }}"><span class="nav-icon">▣</span>Incident Management</a>
+                    <a href="{{ url_for('risk_assessment') }}"><span class="nav-icon">◈</span>Risk Assessment</a>
+                    <a href="{{ url_for('mobile_security') }}"><span class="nav-icon">▣</span>Mobile Security</a>
+                    <a href="{{ url_for('reports') }}"><span class="nav-icon">▤</span>Reports</a>
+                    {% if user.role == 'admin' %}<a href="{{ url_for('users') }}"><span class="nav-icon">♙</span>User Management</a>{% endif %}
+                </div>
+            </nav>
+            <div class="sidebar-note"><strong>Prototype notice</strong>Alerts are generated from simulated events saved in this application's SQLite database.</div>
+        </aside>
+
+        <main id="alerts-page"
+              data-poll-url="{{ url_for('new_alerts') }}"
+              data-initial-alert-id="{{ latest_alert_id }}"
+              data-status-url-template="{{ url_for('update_alert_status', alert_id=0) }}"
+              data-csrf-token="{{ csrf_token() }}">
+            <header class="topbar">
+                <div><p class="eyebrow">Security operations</p><h1>Alerts</h1></div>
+                <div class="user-box">
+                    <span class="avatar" aria-hidden="true">{{ user.full_name[0]|upper }}</span>
+                    <div class="user-details"><p class="user-name">{{ user.full_name }}</p><p class="user-role">{{ user.username }} · {{ user.role|title }}</p></div>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-list" role="status">
+                        {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <p class="intro">Review database-backed detection alerts. Acknowledge active alerts or resolve acknowledged alerts; updates are authenticated and protected by a CSRF token.</p>
+
+            <section class="sound-panel" aria-labelledby="sound-heading">
+                <h2 class="sound-heading" id="sound-heading">Alert sound controls</h2>
+                <div class="sound-controls">
+                    <label class="sound-toggle">
+                        <input id="sound-enabled" type="checkbox" role="switch" aria-label="Enable alert sounds">
+                        <span>Enable alert sounds</span>
+                    </label>
+                    <button class="sound-button" id="enable-audio" type="button">Enable Alert Sounds</button>
+                    <label class="volume-control" for="sound-volume">
+                        Volume
+                        <input id="sound-volume" type="range" min="0" max="100" step="1" value="35">
+                        <output id="volume-value" for="sound-volume">35%</output>
+                    </label>
+                    <label class="volume-control" for="test-severity">
+                        Test
+                        <select id="test-severity" aria-label="Test notification severity">
+                            <option>Low</option>
+                            <option>Medium</option>
+                            <option>High</option>
+                            <option>Critical</option>
+                        </select>
+                    </label>
+                    <button class="sound-button" id="test-sound" type="button">Test Sound</button>
+                    <button class="sound-button" id="silence-sound" type="button">Silence</button>
+                    <span class="sound-indicator" id="sound-indicator" aria-live="polite">Muted</span>
+                </div>
+                <p class="sound-status" id="sound-status" role="status">Browser audio requires your permission. Select Enable Alert Sounds once to allow notifications. New alerts will still appear here while muted.</p>
+            </section>
+
+            <div class="live-alerts" id="live-alerts" aria-live="polite" aria-relevant="additions"></div>
+
+            <section class="summary" aria-label="Alert summary">
+                <article class="summary-card"><span class="summary-label">Total alerts</span><p class="summary-value cyan" data-alert-stat="total_alerts">{{ stats.total_alerts }}</p></article>
+                <article class="summary-card"><span class="summary-label">Critical alerts</span><p class="summary-value red" data-alert-stat="critical_alerts">{{ stats.critical_alerts }}</p></article>
+                <article class="summary-card"><span class="summary-label">High alerts</span><p class="summary-value amber" data-alert-stat="high_alerts">{{ stats.high_alerts }}</p></article>
+                <article class="summary-card"><span class="summary-label">Unresolved alerts</span><p class="summary-value green" data-alert-stat="unresolved_alerts">{{ stats.unresolved_alerts }}</p></article>
+            </section>
+
+            <form class="filters" action="{{ url_for('alerts') }}" method="get">
+                <input type="search" name="q" value="{{ search }}" maxlength="100" placeholder="Search type, source IP, description" aria-label="Search alerts">
+                <select name="severity" aria-label="Filter by severity">
+                    <option value="">All severities</option>
+                    {% for severity in ("Low", "Medium", "High", "Critical") %}
+                        <option value="{{ severity }}" {% if severity_filter == severity %}selected{% endif %}>{{ severity }}</option>
+                    {% endfor %}
+                </select>
+                <select name="status" aria-label="Filter by status">
+                    <option value="">All statuses</option>
+                    {% for status in ("New", "Acknowledged", "Resolved") %}
+                        <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+                <button class="filter-button" type="submit">Apply Filters</button>
+                <a class="clear-link" href="{{ url_for('alerts') }}">Clear</a>
+            </form>
+
+            <section class="panel table-wrap" aria-label="Alert records">
+                {% if alerts %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Alert ID</th>
+                                <th scope="col">Alert type</th>
+                                <th scope="col">Source IP</th>
+                                <th scope="col">Severity</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Created</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in alerts %}
+                                <tr>
+                                    <td>#{{ alert.id }}</td>
+                                    <td>{{ alert.alert_type }}</td>
+                                    <td>{{ alert.source_ip or "—" }}</td>
+                                    <td><span class="badge {{ alert.severity }}">{{ "Medium" if alert.severity == "Moderate" else alert.severity }}</span></td>
+                                    <td class="description">
+                                        {{ alert.description }}
+                                    </td>
+                                    <td><span class="badge {{ 'New' if alert.status == 'Active' else alert.status }}">{{ 'New' if alert.status == 'Active' else alert.status }}</span></td>
+                                    <td class="time">{{ alert.created_at }}</td>
+                                    <td>
+                                        <details>
+                                            <summary class="details-toggle">View Details</summary>
+                                            <div class="details-copy">
+                                                <strong>Alert #{{ alert.id }}</strong><br>
+                                                Type: {{ alert.alert_type }}<br>
+                                                Source IP: {{ alert.source_ip or "—" }}<br>
+                                                Severity: {{ "Medium" if alert.severity == "Moderate" else alert.severity }}<br>
+                                                Reason: {{ alert.description }}<br>
+                                                Created: {{ alert.created_at }}
+                                            </div>
+                                        </details>
+                                        {% if alert.incident_id %}
+                                            <a class="action-button" href="{{ url_for('incident_detail', incident_id=alert.incident_id) }}">Incident #{{ alert.incident_id }}</a>
+                                        {% elif user.role in ("analyst", "admin") %}
+                                            <form action="{{ url_for('create_incident_from_alert', alert_id=alert.id) }}" method="post">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button class="action-button" type="submit">Create Incident</button>
+                                            </form>
+                                        {% endif %}
+                                        {% if alert.status == "Active" %}
+                                            <div class="actions">
+                                                <form action="{{ url_for('update_alert_status', alert_id=alert.id) }}" method="post">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <input type="hidden" name="status" value="Acknowledged">
+                                                    <button class="action-button" type="submit">Acknowledge</button>
+                                                </form>
+                                                <form action="{{ url_for('update_alert_status', alert_id=alert.id) }}" method="post">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <input type="hidden" name="status" value="Resolved">
+                                                    <button class="action-button" type="submit">Resolve</button>
+                                                </form>
+                                            </div>
+                                        {% elif alert.status == "Acknowledged" %}
+                                            <form action="{{ url_for('update_alert_status', alert_id=alert.id) }}" method="post">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="status" value="Resolved">
+                                                <button class="action-button" type="submit">Resolve</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="badge Resolved">Closed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty">No alerts match these filters. Clear the filters or record events that match a detection rule.</div>
+                {% endif %}
+            </section>
+
+            <footer>
+                <span>CyberSentry AI · Simulated-event prototype</span>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout" type="submit">Log out</button>
+                </form>
+            </footer>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='alert-sounds.js') }}" defer></script>
+</body>
+</html>

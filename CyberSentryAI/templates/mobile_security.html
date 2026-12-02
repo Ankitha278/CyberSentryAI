@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07111f">
+    <title>CyberSentry AI | Mobile Security</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='cyber-backgrounds.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='mobile-security.css') }}">
+    <style>
+        :root { color-scheme: dark; --border: #263b55; --muted: #91a4bc; --green: #00ff9c; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: #07111f; color: #f1f5f9; font-family: Arial, sans-serif; }
+        .layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
+        .sidebar { display: flex; flex-direction: column; gap: 30px; padding: 25px 17px; border-right: 1px solid var(--border); background: rgba(11,18,32,.96); }
+        .brand { display: flex; align-items: center; gap: 11px; color: #f1f5f9; font-size: 16px; font-weight: 700; text-decoration: none; }
+        .brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: rgba(0,191,255,.12); color: #00f5ff; font-size: 22px; }
+        .nav-caption { margin: 0 0 10px 10px; color: #7589a2; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .nav { display: grid; gap: 5px; }
+        .nav a { display: flex; align-items: center; gap: 11px; padding: 11px; border-radius: 9px; color: #aebdd0; font-size: 13px; text-decoration: none; }
+        .nav a:hover, .nav a.active { background: rgba(0,191,255,.1); color: #00f5ff; }
+        .nav-icon { width: 20px; text-align: center; }
+        .sidebar-note { margin-top: auto; padding: 13px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .sidebar-note strong { display: block; margin-bottom: 5px; color: #00f5ff; font-size: 12px; }
+        main { min-width: 0; padding: 25px clamp(17px, 3.5vw, 44px) 36px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 19px; border-bottom: 1px solid var(--border); }
+        .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 11px; }
+        h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); }
+        .user-box { display: flex; align-items: center; gap: 10px; }
+        .avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #1b3851; color: #00f5ff; font-weight: 700; }
+        .user-name { margin: 0 0 3px; font-size: 12px; font-weight: 700; }
+        .user-role { margin: 0; color: var(--muted); font-size: 10px; }
+        .flash-list { display: grid; gap: 8px; margin: 14px 0; }
+        .flash { padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; background: #101e31; font-size: 13px; }
+        .flash.error { border-color: rgba(255,120,133,.4); color: #ffb6be; }
+        .flash.success { border-color: rgba(0,255,156,.35); color: #a7f2d8; }
+        footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 23px; padding-top: 15px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+        .logout { padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px; background: transparent; color: #f1f5f9; cursor: pointer; }
+        @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .sidebar { gap: 13px; padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--border); } .nav { display: flex; overflow-x: auto; } .nav a { flex: 0 0 auto; padding: 9px; } .nav-caption, .sidebar-note { display: none; } main { padding-top: 17px; } }
+        @media (max-width: 430px) { .user-details { display: none; } }
+    </style>
+</head>
+<body class="theme-mobile-security">
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon" aria-hidden="true">⌁</span><span>CyberSentry AI</span></a>
+            <nav aria-label="Main navigation">
+                <p class="nav-caption">Workspace</p>
+                <div class="nav">
+                    <a href="{{ url_for('dashboard') }}"><span class="nav-icon">▦</span>Dashboard</a>
+                    <a href="{{ url_for('security_events') }}"><span class="nav-icon">◉</span>Security Events</a>
+                    <a href="{{ url_for('threat_detection') }}"><span class="nav-icon">⌕</span>Threat Detection</a>
+                    <a href="{{ url_for('alerts') }}"><span class="nav-icon">⚑</span>Alerts</a>
+                    <a href="{{ url_for('incidents') }}"><span class="nav-icon">▣</span>Incident Management</a>
+                    <a href="{{ url_for('risk_assessment') }}"><span class="nav-icon">◈</span>Risk Assessment</a>
+                    <a href="{{ url_for('mobile_security') }}" class="active"><span class="nav-icon">▣</span>Mobile Security</a>
+                    <a href="{{ url_for('reports') }}"><span class="nav-icon">▤</span>Reports</a>
+                    {% if user.role == 'admin' %}<a href="{{ url_for('users') }}"><span class="nav-icon">♙</span>User Management</a>{% endif %}
+                </div>
+            </nav>
+            <div class="sidebar-note"><strong>DEMO SCAN mode</strong>Registration does not connect to a phone. Scans analyze labeled sample profiles only; no phone telemetry or private data is collected.</div>
+        </aside>
+
+        <main class="mobile-security-content">
+            <header class="topbar">
+                <div><p class="eyebrow">Device protection</p><h1>Mobile Security Scanner</h1></div>
+                <div class="user-box"><span class="avatar" aria-hidden="true">{{ user.full_name[0]|upper }}</span><div class="user-details"><p class="user-name">{{ user.full_name }}</p><p class="user-role">{{ user.username }} · {{ user.role|title }}</p></div></div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}<div class="flash-list" role="status">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+            {% endwith %}
+
+            <div class="demo-banner"><strong>DEMO SCAN — NOT A PHONE SCAN.</strong> This web prototype has no Android app, iOS integration, or device telemetry connection. A registered device is not actively connected. Choose a clearly labeled sample profile to test the workflow; results describe only synthetic demonstration data.</div>
+
+            <section class="mobile-hero">
+                <div>
+                    <p class="mobile-kicker">DEVICE SECURITY · RULE-BASED PROTOTYPE</p>
+                    <h2>Authorized device inventory and sample risk analysis</h2>
+                    <p>Register a device you own or are authorized to manage. The current scanner uses transparent demonstration profiles and does not inspect installed applications, operating-system settings, messages, calls, or network traffic.</p>
+                    <div class="mobile-inline">
+                        <span class="mobile-status {{ selected_scan.security_status if selected_scan else 'SAFE' }}">{{ selected_scan.security_status|replace('_', ' ') if selected_scan else 'NO SCAN SELECTED' }}</span>
+                        <span class="mobile-muted">{{ devices|length }} registered device(s) · no active device connections</span>
+                    </div>
+                </div>
+                <div class="mobile-grid" style="grid-template-columns:1fr 1fr;margin:0">
+                    <article class="mobile-card"><span class="mobile-label">Latest phone risk</span><p class="mobile-value">{{ selected_scan.risk_score if selected_scan else '—' }}{% if selected_scan %}<small style="font-size:11px"> / 100</small>{% endif %}</p></article>
+                    <article class="mobile-card"><span class="mobile-label">Recorded scans</span><p class="mobile-value">{{ history|length }}</p></article>
+                </div>
+            </section>
+
+            <section class="mobile-panel" aria-labelledby="register-device-title">
+                <h2 id="register-device-title">Register an authorized device</h2>
+                <p class="mobile-panel-copy">Only a nickname, platform, optional model, and authorization confirmation are requested. Device registration does not connect to or collect data from the phone.</p>
+                <form class="mobile-form" action="{{ url_for('register_mobile_device') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label>Device nickname<input name="nickname" minlength="2" maxlength="80" placeholder="e.g. Personal Android" required></label>
+                    <label>Platform<select name="platform" required><option value="" selected disabled>Choose platform</option><option>Android</option><option>iOS</option></select></label>
+                    <label>Device model (optional)<input name="model" maxlength="100" placeholder="Optional model"></label>
+                    <label class="consent wide"><input type="checkbox" name="consent" value="yes" required><span>I own this device or am authorized to manage it. I understand this prototype does not connect to or scan the actual phone.</span></label>
+                    <button class="mobile-button primary wide" type="submit">Register Device</button>
+                </form>
+            </section>
+
+            <section class="mobile-panel" aria-labelledby="devices-title">
+                <h2 id="devices-title">Registered devices</h2>
+                {% if devices %}
+                    <div class="mobile-table-wrap"><table class="mobile-table">
+                        <thead><tr><th>Nickname</th><th>Platform</th><th>Model</th><th>Registration</th><th>Connection</th><th>Latest scan</th><th>Run demo scan</th></tr></thead>
+                        <tbody>{% for device in devices %}
+                            <tr>
+                                <td><strong>{{ device.nickname }}</strong></td><td>{{ device.platform }}</td><td>{{ device.model or 'Not provided' }}</td>
+                                <td>{{ device.registered_at }}</td><td><span class="mobile-status SUSPICIOUS">{{ device.connection_status }} · DEMO only</span></td>
+                                <td>{% if device.latest_scan_id %}<a class="mobile-export" style="margin:0" href="{{ url_for('mobile_security', scan_id=device.latest_scan_id) }}">{{ device.latest_security_status|replace('_',' ') }} · {{ device.latest_risk_score }}/100</a><br><span class="mobile-muted">{{ device.latest_scanned_at }}</span>{% else %}<span class="mobile-muted">No scan yet</span>{% endif %}</td>
+                                <td>
+                                    <form class="scan-form mobile-inline" action="{{ url_for('scan_mobile_device', device_id=device.id) }}" method="post">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <select name="scenario" aria-label="Demo scan profile for {{ device.nickname }}">
+                                            {% for scenario, label in demo_scenarios %}<option value="{{ scenario }}">{{ label }}</option>{% endfor %}
+                                        </select>
+                                        <button class="mobile-button" type="submit">Start Demo Scan</button>
+                                        <span class="mobile-progress" aria-live="polite">Analyzing demo profile</span>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}</tbody>
+                    </table></div>
+                {% else %}<div class="mobile-empty">No devices registered yet. Register an authorized device above to begin.</div>{% endif %}
+            </section>
+
+            {% if selected_scan %}
+            <section class="mobile-panel mobile-results" data-status="{{ selected_scan.security_status }}" aria-labelledby="scan-results-title">
+                <div class="mobile-result-head">
+                    <div><p class="mobile-kicker">DEMO SCAN RESULT · SYNTHETIC PROFILE</p><h2 id="scan-results-title" style="padding:0">{{ selected_scan.nickname }} · {{ selected_scan.platform }}</h2><p class="mobile-panel-copy" style="margin:7px 0">{{ selected_scan.scanned_at }}</p></div>
+                    <div><span class="mobile-status {{ selected_scan.security_status }}">{{ selected_scan.security_status|replace('_',' ') }}</span><p class="mobile-result-score">{{ selected_scan.risk_score }}<small style="font-size:12px;color:#91a4bc"> / 100 · {{ selected_scan.risk_level }}</small></p></div>
+                </div>
+                <p class="mobile-panel-copy" style="margin:12px 0">{{ selected_scan.summary }}</p>
+                <a class="mobile-export" href="{{ url_for('export_mobile_scan_csv', scan_id=selected_scan.id) }}">Export this scan as CSV</a>
+                <div class="mobile-lists">
+                    <div><h3>Checks completed</h3><ul>{% for item in selected_scan.checks_completed %}<li>{{ item }}</li>{% endfor %}</ul></div>
+                    <div><h3>Unavailable checks</h3><ul>{% for item in selected_scan.unavailable_checks %}<li>{{ item }}</li>{% endfor %}</ul></div>
+                    <div><h3>Recommended actions</h3><ul>{% for item in selected_scan.recommendations %}<li>{{ item }}</li>{% endfor %}</ul></div>
+                </div>
+                <h2>Findings</h2>
+                {% if findings %}<div class="mobile-table-wrap"><table class="mobile-table"><thead><tr><th>Category</th><th>Severity</th><th>Finding</th><th>Explanation</th><th>Recommended action</th><th>Timestamp</th></tr></thead><tbody>
+                    {% for finding in findings %}<tr><td>{{ finding.category }}</td><td><span class="mobile-status {{ 'HIGH_RISK' if finding.severity in ('High','Critical') else 'SUSPICIOUS' }}">{{ finding.severity }}</span></td><td>{{ finding.title }}</td><td>{{ finding.explanation }}</td><td>{{ finding.recommendation }}</td><td>{{ finding.created_at }}</td></tr>{% endfor %}
+                </tbody></table></div>{% else %}<div class="mobile-empty">No suspicious indicators were present in this synthetic profile. This is not a real-device safety result.</div>{% endif %}
+            </section>
+            {% endif %}
+
+            <section class="mobile-panel" aria-labelledby="history-title">
+                <h2 id="history-title">Scan history and risk changes</h2>
+                {% if history %}<div class="mobile-table-wrap"><table class="mobile-table"><thead><tr><th>Timestamp</th><th>Device</th><th>Mode/profile</th><th>Risk score</th><th>Status</th><th>Findings</th><th>Results</th></tr></thead><tbody>
+                    {% for scan in history %}<tr><td>{{ scan.scanned_at }}</td><td>{{ scan.nickname }} · {{ scan.platform }}</td><td>{{ scan.mode }} / {{ scan.demo_scenario }}</td><td>{{ scan.risk_score }}/100 · {{ scan.risk_level }}</td><td><span class="mobile-status {{ scan.security_status }}">{{ scan.security_status|replace('_',' ') }}</span></td><td>{{ scan.finding_count }}</td><td><a class="mobile-export" style="margin:0" href="{{ url_for('mobile_security', scan_id=scan.id) }}">View result</a></td></tr>{% endfor %}
+                </tbody></table></div>{% else %}<div class="mobile-empty">No scan history is recorded for your devices.</div>{% endif %}
+            </section>
+
+            <section class="mobile-panel" aria-labelledby="events-title">
+                <h2 id="events-title">Device security events</h2>
+                {% if device_events %}<div class="mobile-table-wrap"><table class="mobile-table"><thead><tr><th>Time</th><th>Device</th><th>Category</th><th>Severity</th><th>Source</th><th>Details</th></tr></thead><tbody>
+                    {% for event in device_events %}<tr><td>{{ event.occurred_at }}</td><td>{{ event.nickname }}</td><td>{{ event.event_type }}</td><td>{{ event.severity }}</td><td>{{ event.source_mode }}</td><td>{{ event.description }}</td></tr>{% endfor %}
+                </tbody></table></div>{% else %}<div class="mobile-empty">No device security events recorded.</div>{% endif %}
+            </section>
+
+            <section class="mobile-panel">
+                <h2>Detection and platform limitations</h2>
+                <p class="mobile-panel-copy">The analyzer is transparent rule-based demonstration logic, not a trained machine-learning model. Its configurable severity weights are Low 10, Medium 30, High 55, Critical 75 points per finding, plus 10 per additional finding, capped at 100. Risk bands: 0–24 Low, 25–49 Moderate, 50–74 High, 75–100 Critical. Registration and sample scans do not report actual device status.</p>
+                <p class="mobile-panel-copy">Future Android telemetry requires a separately built app, explicit permissions, secure authenticated transport, and server-side validation. iOS permits substantially less device inspection; only data exposed by approved APIs and consented to by the user could be analyzed. No private messages, calls, photos, passwords, or other personal content is collected.</p>
+            </section>
+
+            <footer>
+                <span>CyberSentry AI · Authorized device inventory · DEMO SCAN only</span>
+                <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="logout" type="submit">Log out</button></form>
+            </footer>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='mobile-security.js') }}" defer></script>
+</body>
+</html>

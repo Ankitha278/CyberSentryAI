@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSentry AI - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='cyber-backgrounds.css') }}">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: #08111f;
+            color: white;
+        }
+
+        .login-box {
+            width: 350px;
+            padding: 30px;
+            background: #132238;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        h1 {
+            color: #42e8b4;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #b5c4d8;
+        }
+
+        .message {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .message.error {
+            background: rgba(255, 94, 94, 0.18);
+            color: #ffb3b3;
+            border: 1px solid rgba(255, 94, 94, 0.4);
+        }
+
+        .message.success {
+            background: rgba(22, 199, 154, 0.12);
+            color: #a8f2d7;
+            border: 1px solid rgba(22, 199, 154, 0.4);
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 8px;
+            text-align: left;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #354b65;
+            border-radius: 7px;
+            background: #08111f;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: #16c79a;
+            color: #07131b;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 12px;
+        }
+
+        a {
+            color: #42e8b4;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body class="theme-login">
+    <div class="login-box">
+        <h1>CyberSentry AI</h1>
+        <p>AI-Based Cyber Threat Detection System</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Enter username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p class="footer">
+            New user? <a href="{{ url_for('register') }}">Create an account</a>
+        </p>
+    </div>
+</body>
+</html>

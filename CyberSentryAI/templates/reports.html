@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08111f">
+    <title>CyberSentry AI | Reports</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='cyber-backgrounds.css') }}">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #08111f;
+            --sidebar: #0c1829;
+            --panel: #101e31;
+            --border: #263b55;
+            --text: #edf4fc;
+            --muted: #91a4bc;
+            --green: #42e8b4;
+            --cyan: #66c9ff;
+            --amber: #ffca70;
+            --red: #ff7885;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
+        .layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
+        .sidebar { display: flex; flex-direction: column; gap: 30px; padding: 25px 17px; border-right: 1px solid var(--border); background: var(--sidebar); }
+        .brand { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 700; text-decoration: none; }
+        .brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: rgba(66,232,180,.12); color: var(--green); font-size: 22px; }
+        .nav-caption { margin: 0 0 10px 10px; color: #7589a2; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .nav { display: grid; gap: 5px; }
+        .nav a { display: flex; align-items: center; gap: 11px; padding: 11px; border-radius: 9px; color: #aebdd0; font-size: 13px; text-decoration: none; }
+        .nav a:hover, .nav a.active { background: rgba(66,232,180,.1); color: var(--green); }
+        .nav-icon { width: 20px; text-align: center; }
+        .sidebar-note { margin-top: auto; padding: 13px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .sidebar-note strong { display: block; margin-bottom: 5px; color: var(--amber); font-size: 12px; }
+        main { min-width: 0; padding: 25px clamp(17px, 3.5vw, 44px) 36px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 19px; border-bottom: 1px solid var(--border); }
+        .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 11px; }
+        h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); }
+        .user-box { display: flex; align-items: center; gap: 10px; }
+        .avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #1b3851; color: var(--green); font-weight: 700; }
+        .user-name { margin: 0 0 3px; font-size: 12px; font-weight: 700; }
+        .user-role { margin: 0; color: var(--muted); font-size: 10px; }
+        .intro { margin: 18px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+        .timestamp { color: var(--muted); font-size: 10px; }
+        .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 17px 0; }
+        .button { display: inline-flex; align-items: center; justify-content: center; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; background: #14253b; color: var(--text); font: inherit; font-size: 11px; text-decoration: none; cursor: pointer; }
+        .button:hover { border-color: var(--green); color: var(--green); }
+        .button.primary { border-color: transparent; background: var(--green); color: #07131b; font-weight: 700; }
+        .filters { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)) auto auto; gap: 8px; margin: 15px 0 18px; padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+        .filters label { display: grid; gap: 5px; color: var(--muted); font-size: 10px; }
+        .filters input, .filters select { min-width: 0; width: 100%; padding: 8px 9px; border: 1px solid var(--border); border-radius: 6px; background: #08111f; color: var(--text); font: inherit; font-size: 11px; }
+        .filters .button { align-self: end; }
+        .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 13px 0; }
+        .card, .panel { min-width: 0; border: 1px solid var(--border); border-radius: 11px; background: var(--panel); }
+        .card { padding: 14px; }
+        .card-label { color: var(--muted); font-size: 10px; }
+        .card-value { margin: 9px 0 0; font-size: 23px; font-weight: 700; }
+        .cyan { color: var(--cyan); }
+        .green { color: var(--green); }
+        .amber { color: var(--amber); }
+        .red { color: var(--red); }
+        .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 20px 0 10px; }
+        .section-head h2 { margin: 0; font-size: 15px; }
+        .panel { padding: 15px; }
+        .panel h3 { margin: 0 0 10px; font-size: 13px; }
+        .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .status-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+        .status-list li { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 7px; border-bottom: 1px solid rgba(38,59,85,.72); color: var(--muted); font-size: 11px; }
+        .status-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+        .status-list strong { color: var(--text); }
+        .risk-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 9px; }
+        .risk-score { font-size: 28px; font-weight: 700; }
+        .risk-level { font-size: 12px; font-weight: 700; }
+        .risk-level.Low { color: var(--green); }
+        .risk-level.Moderate { color: var(--cyan); }
+        .risk-level.High { color: var(--amber); }
+        .risk-level.Critical { color: var(--red); }
+        .table-panel { padding: 0; overflow: hidden; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 10px; border-bottom: 1px solid rgba(38,59,85,.72); vertical-align: top; font-size: 10px; }
+        th { color: var(--muted); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: 0; }
+        td.description { min-width: 170px; max-width: 330px; white-space: normal; line-height: 1.45; }
+        .badge { display: inline-block; padding: 4px 7px; border-radius: 20px; background: rgba(102,201,255,.1); color: var(--cyan); font-size: 9px; white-space: nowrap; }
+        .badge.Low, .badge.Resolved { background: rgba(66,232,180,.1); color: var(--green); }
+        .badge.High, .badge.Investigating, .badge.Under.investigation { background: rgba(255,202,112,.1); color: var(--amber); }
+        .badge.Critical, .badge.Closed { background: rgba(255,120,133,.1); color: var(--red); }
+        .empty { padding: 18px; color: var(--muted); font-size: 11px; text-align: center; }
+        footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 23px; padding-top: 15px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+        .logout { padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px; background: transparent; color: var(--text); cursor: pointer; }
+        @media (max-width: 950px) {
+            .filters { grid-template-columns: repeat(3, minmax(120px, 1fr)); }
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { gap: 13px; padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--border); }
+            .nav { display: flex; overflow-x: auto; }
+            .nav a { flex: 0 0 auto; padding: 9px; }
+            .nav-caption, .sidebar-note { display: none; }
+            main { padding-top: 17px; }
+        }
+        @media (max-width: 520px) {
+            .user-details { display: none; }
+            .filters, .split { grid-template-columns: 1fr; }
+            .filters .button { width: 100%; }
+        }
+        @media print {
+            :root { color-scheme: light; }
+            body { min-height: auto; background: #fff; color: #111; font-size: 10pt; }
+            .layout { display: block; min-height: auto; }
+            .sidebar, .user-box, .filters, .controls, footer form { display: none !important; }
+            main { padding: 0; }
+            .topbar { border-bottom: 1px solid #999; }
+            .intro, .timestamp { color: #444; }
+            .card, .panel { break-inside: avoid; border: 1px solid #999; background: #fff; color: #111; }
+            .card-label, .status-list li { color: #444; }
+            .status-list strong, th, td { color: #111; }
+            th, td { border-color: #bbb; }
+            .badge, .risk-level, .risk-score, .card-value { color: #111 !important; background: transparent !important; }
+            .section-head { break-after: avoid; }
+            a { color: #111; text-decoration: none; }
+            footer { border-color: #999; color: #444; }
+        }
+    </style>
+</head>
+<body class="theme-reports">
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon" aria-hidden="true">⌁</span><span>CyberSentry AI</span></a>
+            <nav aria-label="Main navigation">
+                <p class="nav-caption">Workspace</p>
+                <div class="nav">
+                    <a href="{{ url_for('dashboard') }}"><span class="nav-icon">▦</span>Dashboard</a>
+                    <a href="{{ url_for('security_events') }}"><span class="nav-icon">◉</span>Security Events</a>
+                    <a href="{{ url_for('threat_detection') }}"><span class="nav-icon">⌕</span>Threat Detection</a>
+                    <a href="{{ url_for('alerts') }}"><span class="nav-icon">⚑</span>Alerts</a>
+                    <a href="{{ url_for('incidents') }}"><span class="nav-icon">▣</span>Incident Management</a>
+                    <a href="{{ url_for('risk_assessment') }}"><span class="nav-icon">◈</span>Risk Assessment</a>
+                    <a href="{{ url_for('mobile_security') }}"><span class="nav-icon">▣</span>Mobile Security</a>
+                    <a class="active" href="{{ url_for('reports') }}"><span class="nav-icon">▤</span>Reports</a>
+                    {% if user.role == 'admin' %}<a href="{{ url_for('users') }}"><span class="nav-icon">♙</span>User Management</a>{% endif %}
+                </div>
+            </nav>
+            <div class="sidebar-note"><strong>Database-backed report</strong>Summaries and exports use the records available in this local prototype.</div>
+        </aside>
+
+        <main>
+            <header class="topbar">
+                <div><p class="eyebrow">Security operations</p><h1>Reports</h1></div>
+                <div class="user-box">
+                    <span class="avatar" aria-hidden="true">{{ user.full_name[0]|upper }}</span>
+                    <div class="user-details"><p class="user-name">{{ user.full_name }}</p><p class="user-role">{{ user.username }} · {{ user.role|title }}</p></div>
+                </div>
+            </header>
+
+            <p class="intro">Security activity report from the current SQLite records.</p>
+            <p class="timestamp">Report generated: {{ report.generated_at }} UTC</p>
+
+            <form class="filters" action="{{ url_for('reports') }}" method="get">
+                <label>Start date<input type="date" name="start_date" value="{{ report.filters.start_date }}"></label>
+                <label>End date<input type="date" name="end_date" value="{{ report.filters.end_date }}"></label>
+                <label>Severity
+                    <select name="severity">
+                        <option value="">All severities</option>
+                        {% for severity in ("Low", "Medium", "High", "Critical") %}
+                            <option value="{{ severity }}" {% if report.filters.severity == severity %}selected{% endif %}>{{ severity }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Event type
+                    <select name="event_type">
+                        <option value="">All event types</option>
+                        {% for event_type in report.event_types %}
+                            <option value="{{ event_type }}" {% if report.filters.event_type == event_type %}selected{% endif %}>{{ event_type }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Incident status
+                    <select name="incident_status">
+                        <option value="">All statuses</option>
+                        {% for status in ("Open", "Investigating", "Resolved", "Closed") %}
+                            <option value="{{ status }}" {% if report.filters.incident_status == status %}selected{% endif %}>{{ status }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button class="button primary" type="submit">Apply Filters</button>
+                <a class="button" href="{{ url_for('reports') }}">Clear</a>
+            </form>
+
+            <div class="controls">
+                <a class="button primary" href="{{ url_for('export_reports_csv', start_date=report.filters.start_date, end_date=report.filters.end_date, severity=report.filters.severity, event_type=report.filters.event_type, incident_status=report.filters.incident_status) }}">Export CSV</a>
+                <button class="button" type="button" onclick="window.print()">Print Report</button>
+            </div>
+
+            <section aria-label="Security summary">
+                <div class="grid">
+                    <article class="card"><span class="card-label">Total security events</span><p class="card-value cyan">{{ report.total_events }}</p></article>
+                    <article class="card"><span class="card-label">Suspicious events</span><p class="card-value amber">{{ report.suspicious_events }}</p></article>
+                    <article class="card"><span class="card-label">Open incidents</span><p class="card-value amber">{{ report.incidents_by_status.Open }}</p></article>
+                    <article class="card"><span class="card-label">Investigating incidents</span><p class="card-value amber">{{ report.incidents_by_status.Investigating }}</p></article>
+                </div>
+            </section>
+
+            <div class="split">
+                <section class="panel" aria-labelledby="alerts-title">
+                    <h2 id="alerts-title" style="margin:0 0 11px;font-size:14px">Alerts by severity</h2>
+                    <ul class="status-list">
+                        {% for severity, total in report.alerts_by_severity.items() %}
+                            <li><span>{{ severity }}</span><strong>{{ total }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                </section>
+                <section class="panel" aria-labelledby="incidents-title">
+                    <h2 id="incidents-title" style="margin:0 0 11px;font-size:14px">Incident status summary</h2>
+                    <ul class="status-list">
+                        <li><span>Open</span><strong>{{ report.incidents_by_status.Open }}</strong></li>
+                        <li><span>Investigating</span><strong>{{ report.incidents_by_status.Investigating }}</strong></li>
+                        <li><span>Resolved</span><strong>{{ report.incidents_by_status.Resolved }}</strong></li>
+                        <li><span>Closed</span><strong>{{ report.incidents_by_status.Closed }}</strong></li>
+                    </ul>
+                </section>
+            </div>
+
+            <section aria-labelledby="risk-title">
+                <div class="section-head"><h2 id="risk-title">Latest risk assessment</h2></div>
+                <article class="panel">
+                    {% if report.latest_risk_assessment %}
+                        <div class="risk-summary">
+                            <span class="risk-score">{{ report.latest_risk_assessment.risk_score }} / 100</span>
+                            <span class="risk-level {{ report.latest_risk_assessment.risk_level }}">{{ report.latest_risk_assessment.risk_level }}</span>
+                            <span class="timestamp">{{ report.latest_risk_assessment.created_at }}</span>
+                        </div>
+                    {% else %}
+                        <p class="empty">No saved risk assessment is available for this date range.</p>
+                    {% endif %}
+                </article>
+            </section>
+
+            <section aria-labelledby="mobile-report-title">
+                <div class="section-head"><h2 id="mobile-report-title">Latest phone scan · separate from system risk</h2></div>
+                <article class="panel">
+                    {% if latest_mobile_scan %}
+                        <div class="risk-summary">
+                            <span class="risk-score">{{ latest_mobile_scan.nickname }} · {{ latest_mobile_scan.risk_score }}/100</span>
+                            <span class="risk-level {{ latest_mobile_scan.risk_level }}">{{ latest_mobile_scan.security_status|replace('_', ' ') }} · DEMO</span>
+                            <span class="timestamp">{{ latest_mobile_scan.scanned_at }}</span>
+                            <a class="button" href="{{ url_for('mobile_security', scan_id=latest_mobile_scan.id) }}">View phone scan</a>
+                        </div>
+                    {% else %}
+                        <p class="empty">No phone scans recorded for your registered devices.</p>
+                    {% endif %}
+                    <p class="intro">Phone results are DEMO SCAN profiles only. Device registration is not a live connection or a real-device scan.</p>
+                </article>
+            </section>
+
+            <section aria-labelledby="events-title">
+                <div class="section-head"><h2 id="events-title">Matching security events</h2><span class="timestamp">Actual records matching these filters</span></div>
+                <article class="panel table-panel">
+                    {% if report.event_rows %}
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th scope="col">Event ID</th><th scope="col">Event type</th><th scope="col">Source IP</th><th scope="col">Severity</th><th scope="col">Detection</th><th scope="col">Timestamp</th></tr></thead>
+                                <tbody>
+                                    {% for event in report.event_rows %}
+                                        <tr>
+                                            <td>#{{ event.id }}</td>
+                                            <td>{{ event.event_type }}</td>
+                                            <td>{{ event.source_ip or "—" }}</td>
+                                            <td>{{ "Medium" if event.severity == "Moderate" else (event.severity or "—") }}</td>
+                                            <td>{{ event.detection_reason or ("Suspicious" if event.is_suspicious else "Normal") }}</td>
+                                            <td>{{ event.created_at }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">No security event records match these filters, or the event table is not available.</div>
+                    {% endif %}
+                </article>
+            </section>
+
+            <section aria-labelledby="incident-records-title">
+                <div class="section-head"><h2 id="incident-records-title">Matching incidents</h2></div>
+                <article class="panel table-panel">
+                    {% if report.incident_rows %}
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th scope="col">Incident ID</th><th scope="col">Title</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Last updated</th></tr></thead>
+                                <tbody>
+                                    {% for incident in report.incident_rows %}
+                                        <tr>
+                                            <td>#{{ incident.id }}</td>
+                                            <td>{{ incident.title }}</td>
+                                            <td>{{ "Medium" if incident.severity == "Moderate" else incident.severity }}</td>
+                                            <td>{{ "Investigating" if incident.status == "Under investigation" else incident.status }}</td>
+                                            <td>{{ incident.created_at }}</td>
+                                            <td>{{ incident.updated_at or "—" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">No incident records match these filters, or the incident table is not available.</div>
+                    {% endif %}
+                </article>
+            </section>
+
+            <footer>
+                <span>CyberSentry AI · Report generated from local recorded data</span>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout" type="submit">Log out</button>
+                </form>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

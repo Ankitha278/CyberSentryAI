@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08111f">
+    <title>CyberSentry AI | Security Events</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='cyber-backgrounds.css') }}">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #08111f;
+            --sidebar: #0c1829;
+            --panel: #101e31;
+            --panel-light: #14253b;
+            --border: #263b55;
+            --text: #edf4fc;
+            --muted: #91a4bc;
+            --green: #42e8b4;
+            --cyan: #66c9ff;
+            --amber: #ffca70;
+            --red: #ff7885;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        a { color: inherit; }
+        .layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding: 25px 17px;
+            border-right: 1px solid var(--border);
+            background: var(--sidebar);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .brand-icon {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 11px;
+            background: rgba(66, 232, 180, .12);
+            color: var(--green);
+            font-size: 22px;
+        }
+        .nav-caption {
+            margin: 0 0 10px 10px;
+            color: #7589a2;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .nav { display: grid; gap: 5px; }
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px;
+            border-radius: 9px;
+            color: #aebdd0;
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .nav a:hover, .nav a.active {
+            background: rgba(66, 232, 180, .1);
+            color: var(--green);
+        }
+        .nav-icon { width: 20px; text-align: center; }
+        .sidebar-info {
+            margin-top: auto;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.55;
+        }
+        .sidebar-info strong { display: block; margin-bottom: 5px; color: var(--amber); font-size: 12px; }
+        main { min-width: 0; padding: 25px clamp(17px, 3.5vw, 44px) 36px; }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding-bottom: 19px;
+            border-bottom: 1px solid var(--border);
+        }
+        .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 11px; }
+        h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); }
+        .user-box { display: flex; align-items: center; gap: 10px; }
+        .avatar {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 50%;
+            background: #1b3851;
+            color: var(--green);
+            font-weight: 700;
+        }
+        .user-name { margin: 0 0 3px; font-size: 12px; font-weight: 700; }
+        .user-role { margin: 0; color: var(--muted); font-size: 10px; }
+        .intro { margin: 22px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+        .flash-list { display: grid; gap: 8px; margin: 14px 0; }
+        .flash {
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--panel);
+            font-size: 13px;
+        }
+        .flash.error { border-color: rgba(255, 120, 133, .4); color: #ffb6be; }
+        .flash.success { border-color: rgba(66, 232, 180, .35); color: #a7f2d8; }
+        .flash.warning { border-color: rgba(255, 202, 112, .4); color: #ffdda0; }
+        .columns { display: grid; grid-template-columns: minmax(260px, .75fr) minmax(0, 1.6fr); gap: 14px; align-items: start; }
+        .panel { min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: 11px; background: var(--panel); }
+        .panel h2 { margin: 0 0 5px; font-size: 15px; }
+        .panel-description { margin: 0 0 17px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        label { display: block; margin: 13px 0 6px; color: #c5d3e2; font-size: 11px; font-weight: 700; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid #354b65;
+            border-radius: 7px;
+            outline: none;
+            background: #08111f;
+            color: var(--text);
+            font: inherit;
+            font-size: 12px;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(66, 232, 180, .12); }
+        textarea { min-height: 95px; resize: vertical; }
+        .hint { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+        .submit {
+            width: 100%;
+            margin-top: 17px;
+            padding: 11px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--green);
+            color: #07131b;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .submit:hover { filter: brightness(1.05); }
+        .rule-note {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: var(--panel-light);
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.55;
+        }
+        .rule-note strong { color: var(--amber); }
+        .list-panel { padding: 0; overflow: hidden; }
+        .list-header { padding: 17px 17px 0; }
+        .filters {
+            display: grid;
+            grid-template-columns: minmax(150px, 1fr) 140px 140px auto;
+            gap: 8px;
+            padding: 14px 17px;
+        }
+        .filters button, .clear-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--panel-light);
+            color: var(--text);
+            font-size: 11px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .filters button:hover, .clear-link:hover { border-color: var(--green); color: var(--green); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 10px 11px; border-top: 1px solid rgba(38, 59, 85, .72); vertical-align: top; font-size: 11px; }
+        th {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        td.description { min-width: 190px; max-width: 320px; white-space: normal; line-height: 1.45; }
+        td.time { min-width: 130px; white-space: nowrap; color: var(--muted); font-size: 10px; }
+        .badge { display: inline-block; padding: 4px 7px; border-radius: 20px; background: rgba(102, 201, 255, .1); color: var(--cyan); font-size: 9px; white-space: nowrap; }
+        .badge.Low, .badge.Resolved { background: rgba(66, 232, 180, .1); color: var(--green); }
+        .badge.Moderate { background: rgba(102, 201, 255, .1); color: var(--cyan); }
+        .badge.High, .badge.Under.review { background: rgba(255, 202, 112, .1); color: var(--amber); }
+        .badge.Critical { background: rgba(255, 120, 133, .1); color: var(--red); }
+        .badge.suspicious { margin: 4px 0 0; }
+        .empty { padding: 26px 15px; color: var(--muted); font-size: 12px; text-align: center; }
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 23px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 10px;
+        }
+        .logout {
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .logout:hover { border-color: var(--green); color: var(--green); }
+        @media (max-width: 1050px) {
+            .columns { grid-template-columns: minmax(240px, .8fr) minmax(0, 1.3fr); }
+            .filters { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { gap: 13px; padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--border); }
+            .nav { display: flex; overflow-x: auto; }
+            .nav a { flex: 0 0 auto; padding: 9px; }
+            .nav-caption, .sidebar-info { display: none; }
+            main { padding-top: 17px; }
+            .columns { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 430px) {
+            .user-details { display: none; }
+            .filters { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="theme-events">
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('dashboard') }}">
+                <span class="brand-icon" aria-hidden="true">⌁</span>
+                <span>CyberSentry AI</span>
+            </a>
+            <nav aria-label="Main navigation">
+                <p class="nav-caption">Workspace</p>
+                <div class="nav">
+                    <a href="{{ url_for('dashboard') }}"><span class="nav-icon">▦</span>Dashboard</a>
+                    <a class="active" href="{{ url_for('security_events') }}"><span class="nav-icon">◉</span>Security Events</a>
+                    <a href="{{ url_for('threat_detection') }}"><span class="nav-icon">⌕</span>Threat Detection</a>
+                    <a href="{{ url_for('alerts') }}"><span class="nav-icon">⚑</span>Alerts</a>
+                    <a href="{{ url_for('incidents') }}"><span class="nav-icon">▣</span>Incident Management</a>
+                    <a href="{{ url_for('risk_assessment') }}"><span class="nav-icon">◈</span>Risk Assessment</a>
+                    <a href="{{ url_for('mobile_security') }}"><span class="nav-icon">▣</span>Mobile Security</a>
+                    <a href="{{ url_for('reports') }}"><span class="nav-icon">▤</span>Reports</a>
+                    {% if user.role == 'admin' %}<a href="{{ url_for('users') }}"><span class="nav-icon">♙</span>User Management</a>{% endif %}
+                </div>
+            </nav>
+            <div class="sidebar-info">
+                <strong>Prototype notice</strong>
+                Events are manually entered for this educational demonstration. No external logs are ingested.
+            </div>
+        </aside>
+
+        <main>
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">Security operations</p>
+                    <h1>Security Events</h1>
+                </div>
+                <div class="user-box">
+                    <span class="avatar" aria-hidden="true">{{ user.full_name[0]|upper }}</span>
+                    <div class="user-details">
+                        <p class="user-name">{{ user.full_name }}</p>
+                        <p class="user-role">{{ user.username }} · {{ user.role|title }}</p>
+                    </div>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-list" role="status">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <p class="intro">Record, search, and review security events. Source IPs and all other submitted fields are validated on the server.</p>
+
+            <div class="columns">
+                <section class="panel" aria-labelledby="add-event-title">
+                    <h2 id="add-event-title">Record an event</h2>
+                    <p class="panel-description">Add an event to the local SQLite database. Required fields are marked by the browser and validated again by Flask.</p>
+
+                    <form action="{{ url_for('security_events') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <label for="event_type">Event type</label>
+                        <select id="event_type" name="event_type" required>
+                            <option value="" selected disabled>Select event type</option>
+                            {% for event_type in event_types %}
+                                <option value="{{ event_type }}">{{ event_type }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <label for="source_ip">Source IP address</label>
+                        <input id="source_ip" name="source_ip" type="text" inputmode="url" maxlength="45" placeholder="Example: 192.0.2.10" required>
+                        <p class="hint">Use a valid IPv4 or IPv6 address. Example IP ranges are reserved for documentation.</p>
+
+                        <label for="severity">Severity</label>
+                        <select id="severity" name="severity" required>
+                            <option value="" selected disabled>Select severity</option>
+                            {% for severity in severities %}
+                                <option value="{{ severity }}">{{ severity }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" maxlength="1000" placeholder="Describe what was observed..." required></textarea>
+                        <p class="hint">Maximum 1,000 characters.</p>
+
+                        <button class="submit" type="submit">Save security event</button>
+                    </form>
+
+                    <div class="rule-note">
+                        <strong>Demonstration detection rules:</strong> Five or more failed logins from one IP within 15 minutes trigger a High alert, or Critical at eight or more. Three or more repeated same-IP, same-type High/Critical or already suspicious events also trigger detection. These are example rules, not a validated detection system.
+                    </div>
+                </section>
+
+                <section class="panel list-panel" aria-labelledby="events-list-title">
+                    <div class="list-header">
+                        <h2 id="events-list-title">Recorded events</h2>
+                        <p class="panel-description">Newest first · showing up to 200 matching records</p>
+                    </div>
+
+                    <form class="filters" action="{{ url_for('security_events') }}" method="get">
+                        <input type="search" name="q" value="{{ search }}" maxlength="100" placeholder="Search type, IP, description" aria-label="Search events">
+                        <select name="severity" aria-label="Filter by severity">
+                            <option value="">All severities</option>
+                            {% for severity in severities %}
+                                <option value="{{ severity }}" {% if severity_filter == severity %}selected{% endif %}>{{ severity }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="status" aria-label="Filter by status">
+                            <option value="">All statuses</option>
+                            {% for status in event_statuses %}
+                                <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Filter</button>
+                    </form>
+
+                    <div class="table-wrap">
+                        {% if events %}
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Type / source</th>
+                                        <th scope="col">Severity</th>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event in events %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ event.event_type }}</strong><br>
+                                                <span style="color: var(--muted)">{{ event.source_ip }}</span>
+                                                {% if event.is_suspicious %}<br><span class="badge Critical suspicious">Rule flagged</span>{% endif %}
+                                            </td>
+                                            <td><span class="badge {{ event.severity }}">{{ event.severity }}</span></td>
+                                            <td class="description">{{ event.description }}</td>
+                                            <td><span class="badge {{ event.status|replace(' ', '.') }}">{{ event.status }}</span></td>
+                                            <td class="time">{{ event.created_at }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <div class="empty">No events match these filters. Add an event or change your search.</div>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+
+            <footer>
+                <span>CyberSentry AI · Educational demonstration</span>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout" type="submit">Log out</button>
+                </form>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

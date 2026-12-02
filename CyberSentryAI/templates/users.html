@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08111f">
+    <title>CyberSentry AI | User Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='cyber-backgrounds.css') }}">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #08111f;
+            --sidebar: #0c1829;
+            --panel: #101e31;
+            --border: #263b55;
+            --text: #edf4fc;
+            --muted: #91a4bc;
+            --green: #42e8b4;
+            --cyan: #66c9ff;
+            --amber: #ffca70;
+            --red: #ff7885;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
+        .layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
+        .sidebar { display: flex; flex-direction: column; gap: 30px; padding: 25px 17px; border-right: 1px solid var(--border); background: var(--sidebar); }
+        .brand { display: flex; align-items: center; gap: 11px; color: var(--text); font-size: 16px; font-weight: 700; text-decoration: none; }
+        .brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: rgba(66,232,180,.12); color: var(--green); font-size: 22px; }
+        .nav-caption { margin: 0 0 10px 10px; color: #7589a2; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .nav { display: grid; gap: 5px; }
+        .nav a { display: flex; align-items: center; gap: 11px; padding: 11px; border-radius: 9px; color: #aebdd0; font-size: 13px; text-decoration: none; }
+        .nav a:hover, .nav a.active { background: rgba(66,232,180,.1); color: var(--green); }
+        .nav-icon { width: 20px; text-align: center; }
+        .sidebar-note { margin-top: auto; padding: 13px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .sidebar-note strong { display: block; margin-bottom: 5px; color: var(--amber); font-size: 12px; }
+        main { min-width: 0; padding: 25px clamp(17px, 3.5vw, 44px) 36px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 19px; border-bottom: 1px solid var(--border); }
+        .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 11px; }
+        h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); }
+        .user-box { display: flex; align-items: center; gap: 10px; }
+        .avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #1b3851; color: var(--green); font-weight: 700; }
+        .user-name { margin: 0 0 3px; font-size: 12px; font-weight: 700; }
+        .user-role { margin: 0; color: var(--muted); font-size: 10px; }
+        .intro { margin: 20px 0 15px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+        .create-user { margin: 18px 0; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+        .create-user summary { padding: 13px 15px; color: var(--green); font-size: 13px; font-weight: 700; cursor: pointer; list-style: none; }
+        .create-user summary::-webkit-details-marker { display: none; }
+        .create-user summary::before { content: "+ "; font-size: 16px; }
+        .create-user[open] summary { border-bottom: 1px solid var(--border); }
+        .create-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 15px; }
+        .create-form label { display: grid; gap: 6px; color: var(--muted); font-size: 11px; }
+        .create-form input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 7px; background: #08111f; color: var(--text); font-size: 12px; }
+        .create-form input:focus { outline: 1px solid var(--green); border-color: var(--green); }
+        .create-submit { grid-column: 1 / -1; justify-self: start; padding: 10px 15px; border: 1px solid rgba(66,232,180,.35); border-radius: 7px; background: rgba(66,232,180,.1); color: var(--green); font-weight: 700; cursor: pointer; }
+        .create-submit:hover { background: rgba(66,232,180,.18); }
+        .flash-list { display: grid; gap: 8px; margin: 14px 0; }
+        .flash { padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-size: 13px; }
+        .flash.error { border-color: rgba(255,120,133,.4); color: #ffb6be; }
+        .flash.success { border-color: rgba(66,232,180,.35); color: #a7f2d8; }
+        .panel { overflow: hidden; border: 1px solid var(--border); border-radius: 11px; background: var(--panel); }
+        .filters { display: grid; grid-template-columns: minmax(180px, 1fr) 160px 160px auto auto; gap: 8px; margin-bottom: 12px; }
+        .filters input, .filters select, .filter-button, .clear-link, .row-actions select, .save-button {
+            min-width: 0; padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px;
+            background: #08111f; color: var(--text); font-size: 11px;
+        }
+        .filter-button, .clear-link { display: inline-flex; align-items: center; justify-content: center; background: #14253b; cursor: pointer; text-decoration: none; }
+        .filter-button:hover, .clear-link:hover, .save-button:hover { border-color: var(--green); color: var(--green); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px 11px; border-bottom: 1px solid rgba(38,59,85,.72); vertical-align: middle; font-size: 11px; }
+        th { color: var(--muted); font-size: 9px; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .badge { display: inline-block; padding: 4px 7px; border-radius: 20px; background: rgba(102,201,255,.1); color: var(--cyan); font-size: 9px; white-space: nowrap; }
+        .badge.admin { background: rgba(255,202,112,.1); color: var(--amber); }
+        .badge.active { background: rgba(66,232,180,.1); color: var(--green); }
+        .badge.inactive { background: rgba(255,120,133,.1); color: var(--red); }
+        .row-actions { display: flex; align-items: center; gap: 6px; min-width: 275px; margin: 0; }
+        .save-button { background: #14253b; cursor: pointer; }
+        .time { min-width: 140px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+        .empty { padding: 30px 15px; color: var(--muted); font-size: 12px; text-align: center; }
+        footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 23px; padding-top: 15px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+        .logout { padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px; background: transparent; color: var(--text); cursor: pointer; }
+        .logout:hover { border-color: var(--green); color: var(--green); }
+        @media (max-width: 900px) { .filters { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { gap: 13px; padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--border); }
+            .nav { display: flex; overflow-x: auto; }
+            .nav a { flex: 0 0 auto; padding: 9px; }
+            .nav-caption, .sidebar-note { display: none; }
+            main { padding-top: 17px; }
+        }
+        @media (max-width: 430px) { .user-details { display: none; } .filters { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body class="theme-users">
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">⌁</span>CyberSentry AI</a>
+            <nav aria-label="Main navigation">
+                <p class="nav-caption">Workspace</p>
+                <div class="nav">
+                    <a href="{{ url_for('dashboard') }}"><span class="nav-icon">▦</span>Dashboard</a>
+                    <a href="{{ url_for('security_events') }}"><span class="nav-icon">◉</span>Security Events</a>
+                    <a href="{{ url_for('threat_detection') }}"><span class="nav-icon">⌕</span>Threat Detection</a>
+                    <a href="{{ url_for('alerts') }}"><span class="nav-icon">⚑</span>Alerts</a>
+                    <a href="{{ url_for('incidents') }}"><span class="nav-icon">▣</span>Incident Management</a>
+                    <a href="{{ url_for('risk_assessment') }}"><span class="nav-icon">◈</span>Risk Assessment</a>
+                    <a href="{{ url_for('mobile_security') }}"><span class="nav-icon">▣</span>Mobile Security</a>
+                    <a href="{{ url_for('reports') }}"><span class="nav-icon">▤</span>Reports</a>
+                    <a class="active" href="{{ url_for('users') }}"><span class="nav-icon">♙</span>User Management</a>
+                </div>
+            </nav>
+            <div class="sidebar-note"><strong>Administrator controls</strong>Only safe profile fields are shown. Passwords and authentication secrets are never displayed.</div>
+        </aside>
+
+        <main>
+            <header class="topbar">
+                <div><p class="eyebrow">Access administration</p><h1>User Management</h1></div>
+                <div class="user-box">
+                    <span class="avatar" aria-hidden="true">{{ user.full_name[0]|upper }}</span>
+                    <div class="user-details"><p class="user-name">{{ user.full_name }}</p><p class="user-role">{{ user.username }} · Admin</p></div>
+                </div>
+            </header>
+
+            <p class="intro">Search accounts, review assigned roles, and manage account access. New registrations remain Security Analysts unless an administrator changes their role.</p>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-list" role="status">
+                        {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <details class="create-user">
+                <summary>Add a user account</summary>
+                <form class="create-form" action="{{ url_for('create_user') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label>Full name
+                        <input type="text" name="full_name" maxlength="120" autocomplete="name" required>
+                    </label>
+                    <label>Username
+                        <input type="text" name="username" maxlength="80" autocomplete="username" required>
+                    </label>
+                    <label>Email
+                        <input type="email" name="email" maxlength="254" autocomplete="email" required>
+                    </label>
+                    <label>Temporary password
+                        <input type="password" name="password" minlength="8" autocomplete="new-password" required>
+                    </label>
+                    <button class="create-submit" type="submit">Create Security Analyst</button>
+                </form>
+            </details>
+
+            <form class="filters" action="{{ url_for('users') }}" method="get">
+                <input type="search" name="q" value="{{ search }}" maxlength="100" placeholder="Search name, username, or email" aria-label="Search users">
+                <select name="role" aria-label="Filter by role">
+                    <option value="">All roles</option>
+                    <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+                    <option value="analyst" {% if role_filter == 'analyst' %}selected{% endif %}>Security Analyst</option>
+                </select>
+                <select name="status" aria-label="Filter by account status">
+                    <option value="">All statuses</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+                <button class="filter-button" type="submit">Apply filters</button>
+                <a class="clear-link" href="{{ url_for('users') }}">Clear filters</a>
+            </form>
+
+            <section class="panel" aria-label="Registered users">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>User ID</th><th>Full name</th><th>Username</th><th>Email</th><th>Role</th><th>Account status</th><th>Registration date</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for account in users %}
+                                <tr>
+                                    <td>#{{ account.id }}</td>
+                                    <td>{{ account.full_name }}</td>
+                                    <td>{{ account.username }}</td>
+                                    <td>{{ account.email }}</td>
+                                    <td><span class="badge {% if account.role == 'admin' %}admin{% endif %}">{{ 'Admin' if account.role == 'admin' else 'Security Analyst' }}</span></td>
+                                    <td><span class="badge {{ 'active' if account.is_active else 'inactive' }}">{{ 'Active' if account.is_active else 'Inactive' }}</span></td>
+                                    <td class="time">{{ account.created_at or 'Not recorded' }}</td>
+                                    <td>
+                                        <form class="row-actions" action="{{ url_for('update_user', user_id=account.id) }}" method="post">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <select name="role" aria-label="Role for user {{ account.id }}">
+                                                <option value="analyst" {% if account.role != 'admin' %}selected{% endif %}>Security Analyst</option>
+                                                <option value="admin" {% if account.role == 'admin' %}selected{% endif %}>Admin</option>
+                                            </select>
+                                            <select name="is_active" aria-label="Status for user {{ account.id }}">
+                                                <option value="1" {% if account.is_active %}selected{% endif %}>Active</option>
+                                                <option value="0" {% if not account.is_active %}selected{% endif %}>Inactive</option>
+                                            </select>
+                                            <button class="save-button" type="submit">Save</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr><td class="empty" colspan="8">No users match these filters.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer>
+                <span>CyberSentry AI · User access administration</span>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout" type="submit">Log out</button>
+                </form>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a1c35">
+    <title>CyberSentry AI | Threat Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='cyber-backgrounds.css') }}">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0a1c35;
+            --sidebar: #0c1829;
+            --panel: #101e31;
+            --border: #263b55;
+            --text: #edf4fc;
+            --muted: #91a4bc;
+            --green: #42e8b4;
+            --cyan: #66c9ff;
+            --amber: #ffca70;
+            --red: #ff7885;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top right, #12355b 0, var(--bg) 48%, #061326 100%); background-attachment: fixed; color: var(--text); font-family: Arial, sans-serif; }
+        .layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
+        .sidebar { display: flex; flex-direction: column; gap: 30px; padding: 25px 17px; border-right: 1px solid var(--border); background: var(--sidebar); }
+        .brand { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 700; text-decoration: none; }
+        .brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: rgba(66,232,180,.12); color: var(--green); font-size: 22px; }
+        .nav-caption { margin: 0 0 10px 10px; color: #7589a2; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .nav { display: grid; gap: 5px; }
+        .nav a { display: flex; align-items: center; gap: 11px; padding: 11px; border-radius: 9px; color: #aebdd0; font-size: 13px; text-decoration: none; }
+        .nav a:hover, .nav a.active { background: rgba(66,232,180,.1); color: var(--green); }
+        .nav-icon { width: 20px; text-align: center; }
+        .sidebar-note { margin-top: auto; padding: 13px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .sidebar-note strong { display: block; margin-bottom: 5px; color: var(--amber); font-size: 12px; }
+        main { min-width: 0; padding: 25px clamp(17px, 3.5vw, 44px) 36px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 19px; border-bottom: 1px solid var(--border); }
+        .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 11px; }
+        h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); }
+        .user-box { display: flex; align-items: center; gap: 10px; }
+        .avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #1b3851; color: var(--green); font-weight: 700; }
+        .user-name { margin: 0 0 3px; font-size: 12px; font-weight: 700; }
+        .user-role { margin: 0; color: var(--muted); font-size: 10px; }
+        .intro { margin: 22px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+        .notice { margin-bottom: 17px; padding: 13px 15px; border: 1px solid rgba(255,202,112,.3); border-radius: 9px; background: rgba(255,202,112,.07); color: #e9c98f; font-size: 12px; line-height: 1.55; }
+        .notice strong { color: var(--amber); }
+        .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+        .stat-card { padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+        .stat-label { color: var(--muted); font-size: 10px; }
+        .stat-value { margin: 9px 0 0; font-size: 22px; font-weight: 700; }
+        .green { color: var(--green); }
+        .cyan { color: var(--cyan); }
+        .amber { color: var(--amber); }
+        .red { color: var(--red); }
+        .panel { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 11px; background: var(--panel); }
+        .panel h2 { margin: 0 0 8px; font-size: 14px; }
+        .panel p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 22px 0 11px; }
+        .section-head h2 { margin: 0; font-size: 15px; }
+        .section-head a { color: var(--green); font-size: 11px; text-decoration: none; }
+        .controls { display: grid; grid-template-columns: minmax(160px, 1fr) 150px 150px auto; gap: 8px; margin: 0 0 12px; }
+        .controls input, .controls select, .control-button {
+            min-width: 0;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #08111f;
+            color: var(--text);
+            font-size: 11px;
+        }
+        .control-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+        .control-button { background: #14253b; cursor: pointer; text-decoration: none; }
+        .control-button.primary { border-color: transparent; background: var(--green); color: #07131b; font-weight: 700; }
+        .control-button:hover { border-color: var(--green); }
+        .table-panel { overflow: hidden; padding: 0; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 11px; border-bottom: 1px solid rgba(38,59,85,.72); vertical-align: top; font-size: 11px; }
+        th { color: var(--muted); font-size: 9px; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: 0; }
+        td.description { min-width: 230px; max-width: 400px; white-space: normal; line-height: 1.5; }
+        td.time { min-width: 140px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+        .badge { display: inline-block; padding: 4px 7px; border-radius: 20px; background: rgba(102,201,255,.1); color: var(--cyan); font-size: 9px; white-space: nowrap; }
+        .badge.Low, .badge.Resolved { background: rgba(66,232,180,.1); color: var(--green); }
+        .badge.Medium, .badge.Moderate { background: rgba(102,201,255,.1); color: var(--cyan); }
+        .badge.High, .badge.Acknowledged { background: rgba(255,202,112,.1); color: var(--amber); }
+        .badge.Critical { background: rgba(255,120,133,.1); color: var(--red); }
+        td.details { min-width: 112px; }
+        details summary {
+            display: inline-block;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--cyan);
+            font-size: 10px;
+            cursor: pointer;
+            list-style: none;
+        }
+        details summary::-webkit-details-marker { display: none; }
+        details[open] summary { margin-bottom: 7px; }
+        .detail-text { min-width: 180px; max-width: 280px; color: var(--muted); white-space: normal; font-size: 10px; line-height: 1.45; }
+        .empty { padding: 24px 12px; color: var(--muted); font-size: 12px; text-align: center; }
+        .link-button { display: inline-block; margin-top: 14px; padding: 9px 12px; border-radius: 7px; background: var(--green); color: #07131b; font-size: 11px; font-weight: 700; text-decoration: none; }
+        footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 23px; padding-top: 15px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+        .logout { padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px; background: transparent; color: var(--text); cursor: pointer; }
+        .logout:hover { border-color: var(--green); color: var(--green); }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { gap: 13px; padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--border); }
+            .nav { display: flex; overflow-x: auto; }
+            .nav a { flex: 0 0 auto; padding: 9px; }
+            .nav-caption, .sidebar-note { display: none; }
+            main { padding-top: 17px; }
+        }
+        @media (max-width: 560px) {
+            .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .controls { grid-template-columns: 1fr 1fr; }
+            .control-actions { grid-column: 1 / -1; }
+            .user-details { display: none; }
+        }
+    </style>
+</head>
+<body class="theme-threats">
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon" aria-hidden="true">⌁</span><span>CyberSentry AI</span></a>
+            <nav aria-label="Main navigation">
+                <p class="nav-caption">Workspace</p>
+                <div class="nav">
+                    <a href="{{ url_for('dashboard') }}"><span class="nav-icon">▦</span>Dashboard</a>
+                    <a href="{{ url_for('security_events') }}"><span class="nav-icon">◉</span>Security Events</a>
+                    <a class="active" href="{{ url_for('threat_detection') }}"><span class="nav-icon">⌕</span>Threat Detection</a>
+                    <a href="{{ url_for('alerts') }}"><span class="nav-icon">⚑</span>Alerts</a>
+                    <a href="{{ url_for('incidents') }}"><span class="nav-icon">▣</span>Incident Management</a>
+                    <a href="{{ url_for('risk_assessment') }}"><span class="nav-icon">◈</span>Risk Assessment</a>
+                    <a href="{{ url_for('mobile_security') }}"><span class="nav-icon">▣</span>Mobile Security</a>
+                    <a href="{{ url_for('reports') }}"><span class="nav-icon">▤</span>Reports</a>
+                    {% if user.role == 'admin' %}<a href="{{ url_for('users') }}"><span class="nav-icon">♙</span>User Management</a>{% endif %}
+                </div>
+            </nav>
+            <div class="sidebar-note"><strong>Rule-based prototype</strong>Detection uses only recorded events in the local SQLite database. No external monitoring source is configured.</div>
+        </aside>
+
+        <main>
+            <header class="topbar">
+                <div><p class="eyebrow">Security operations</p><h1>Threat Detection</h1></div>
+                <div class="user-box">
+                    <span class="avatar" aria-hidden="true">{{ user.full_name[0]|upper }}</span>
+                    <div class="user-details"><p class="user-name">{{ user.full_name }}</p><p class="user-role">{{ user.username }} · {{ user.role|title }}</p></div>
+                </div>
+            </header>
+
+            <p class="intro">Run detection against the current event records, or allow it to run automatically as new events are saved. Results and counts are retrieved from SQLite.</p>
+            <div class="notice"><strong>Educational demonstration:</strong> These are transparent, rule-based checks—not a trained AI model, validated threat score, or real-time network monitor.</div>
+
+            <section class="cards" aria-label="Detection overview">
+                <article class="stat-card"><span class="stat-label">Total security events</span><p class="stat-value cyan">{{ stats.total_events }}</p></article>
+                <article class="stat-card"><span class="stat-label">Suspicious events</span><p class="stat-value amber">{{ stats.suspicious_events }}</p></article>
+                <article class="stat-card"><span class="stat-label">High-severity events</span><p class="stat-value amber">{{ stats.high_events }}</p></article>
+                <article class="stat-card"><span class="stat-label">Critical-severity events</span><p class="stat-value red">{{ stats.critical_events }}</p></article>
+            </section>
+
+            <div class="control-actions" style="margin-bottom: 12px">
+                <form action="{{ url_for('run_threat_detection') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="control-button primary" type="submit">Run Threat Detection</button>
+                </form>
+                <a class="control-button" href="{{ url_for('threat_detection', q=search, severity=severity_filter, status=status_filter) }}">Refresh Results</a>
+            </div>
+
+            <section aria-labelledby="alerts-title">
+                <div class="section-head">
+                    <h2 id="alerts-title">Detection alerts</h2>
+                    <a href="{{ url_for('alerts') }}">Manage alerts →</a>
+                </div>
+                <article class="panel table-panel">
+                    {% if detection_alerts %}
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th scope="col">Alert</th><th scope="col">Type</th><th scope="col">Source IP</th><th scope="col">Severity</th><th scope="col">Reason</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead>
+                                <tbody>
+                                    {% for alert in detection_alerts %}
+                                        <tr>
+                                            <td>#{{ alert.id }}</td>
+                                            <td>{{ alert.alert_type }}</td>
+                                            <td>{{ alert.source_ip }}</td>
+                                            <td><span class="badge {{ alert.severity }}">{{ alert.severity }}</span></td>
+                                            <td class="description">{{ alert.description }}</td>
+                                            <td><span class="badge {{ alert.status }}">{{ alert.status }}</span></td>
+                                            <td class="time">{{ alert.created_at }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">No rule-generated detections yet. Record matching simulated events to test detection.</div>
+                    {% endif %}
+                </article>
+            </section>
+
+            <section aria-labelledby="events-title">
+                <div class="section-head">
+                    <h2 id="events-title">Detection results</h2>
+                    <a href="{{ url_for('security_events') }}">Open Security Events →</a>
+                </div>
+                <form class="controls" action="{{ url_for('threat_detection') }}" method="get">
+                    <input type="search" name="q" value="{{ search }}" maxlength="100" placeholder="Search source IP or event type" aria-label="Search by source IP or event type">
+                    <select name="severity" aria-label="Filter by severity">
+                        <option value="">All severities</option>
+                        {% for severity in severities %}
+                            <option value="{{ severity }}" {% if severity_filter == severity %}selected{% endif %}>{{ severity }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="status" aria-label="Filter by detection status">
+                        <option value="">All detection statuses</option>
+                        <option value="Suspicious" {% if status_filter == "Suspicious" %}selected{% endif %}>Suspicious</option>
+                        <option value="Normal" {% if status_filter == "Normal" %}selected{% endif %}>Normal</option>
+                    </select>
+                    <button class="control-button" type="submit">Apply Filters</button>
+                </form>
+                <article class="panel table-panel">
+                    {% if detected_events %}
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th scope="col">Event ID</th><th scope="col">Event type</th><th scope="col">Source IP</th><th scope="col">Severity</th><th scope="col">Detection reason</th><th scope="col">Timestamp</th><th scope="col">Details</th></tr></thead>
+                                <tbody>
+                                    {% for event in detected_events %}
+                                        <tr>
+                                            <td>#{{ event.id }}</td>
+                                            <td>{{ event.event_type }}</td>
+                                            <td>{{ event.source_ip }}</td>
+                                            <td><span class="badge {{ 'Medium' if event.severity == 'Moderate' else event.severity }}">{{ 'Medium' if event.severity == 'Moderate' else event.severity }}</span></td>
+                                            <td class="description">{{ event.detection_reason or "No matching detection rule" }}</td>
+                                            <td class="time">{{ event.created_at }}</td>
+                                            <td class="details">
+                                                <details>
+                                                    <summary>View Details</summary>
+                                                    <div class="detail-text">{{ event.description }}</div>
+                                                </details>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">No events match these filters. Events are only marked suspicious when a configured detection rule matches.</div>
+                    {% endif %}
+                </article>
+                <a class="link-button" href="{{ url_for('security_events') }}">Record a simulated event</a>
+            </section>
+
+            <footer>
+                <span>CyberSentry AI · Rule-based simulated detection</span>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout" type="submit">Log out</button>
+                </form>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

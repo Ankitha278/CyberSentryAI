@@ -1,0 +1,215 @@
+:root {
+    --cyber-navy: #07111f;
+    --cyber-charcoal: #0b1220;
+    --cyber-blue: #00bfff;
+    --cyber-cyan: #00f5ff;
+    --cyber-purple: #8b5cf6;
+    --cyber-green: #00ff9c;
+    --cyber-white: #f1f5f9;
+}
+
+body[class*="theme-"] {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--cyber-navy);
+    background-image:
+        radial-gradient(ellipse at 82% 18%, rgba(0, 191, 255, .09), transparent 42%),
+        linear-gradient(135deg, #07111f, #0b1220 72%, #091629);
+    color: var(--cyber-white);
+}
+
+body[class*="theme-"]::before {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0, 245, 255, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 255, .025) 1px, transparent 1px),
+        repeating-linear-gradient(0deg, transparent 0 5px, rgba(0, 191, 255, .012) 6px);
+    background-size: 42px 42px, 42px 42px, 100% 7px;
+    content: "";
+    pointer-events: none;
+}
+
+body[class*="theme-"]::after {
+    position: fixed;
+    z-index: -1;
+    top: 8%;
+    right: -9vw;
+    width: min(58vw, 760px);
+    height: 84vh;
+    border: 1px solid rgba(0, 191, 255, .08);
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse at center, transparent 0 32%, rgba(0, 245, 255, .055) 32.2% 32.5%, transparent 32.8% 49%, rgba(0, 191, 255, .06) 49.2% 49.5%, transparent 49.8%),
+        radial-gradient(circle at center, rgba(0, 191, 255, .08), transparent 68%);
+    content: "";
+    opacity: .7;
+    pointer-events: none;
+}
+
+body.theme-login .login-box,
+body.theme-register .register-box,
+.layout {
+    position: relative;
+    z-index: 1;
+}
+
+body.theme-login .login-box,
+body.theme-register .register-box {
+    border: 1px solid rgba(0, 191, 255, .25);
+    background: rgba(11, 18, 32, .91);
+    box-shadow: 0 18px 55px rgba(0, 0, 0, .38), 0 0 30px rgba(0, 191, 255, .08);
+    backdrop-filter: blur(12px);
+}
+
+body.theme-login .login-box h1,
+body.theme-register .register-box h1 {
+    color: var(--cyber-cyan);
+}
+
+body.theme-login {
+    background-image:
+        radial-gradient(circle at 78% 50%, transparent 0 54px, rgba(0, 245, 255, .22) 55px 57px, transparent 58px 93px, rgba(0, 191, 255, .16) 94px 96px, transparent 97px 148px, rgba(0, 191, 255, .1) 149px 151px, transparent 152px),
+        repeating-linear-gradient(90deg, transparent 0 62px, rgba(0, 191, 255, .07) 63px 64px, transparent 65px 96px),
+        linear-gradient(125deg, #07111f 18%, #0b1220 63%, #071a31);
+}
+
+body.theme-register {
+    background-image:
+        repeating-radial-gradient(ellipse at 79% 49%, transparent 0 12px, rgba(0, 245, 255, .12) 13px 14px, transparent 15px 23px),
+        radial-gradient(ellipse at 79% 49%, rgba(0, 191, 255, .15), transparent 35%),
+        linear-gradient(125deg, #07111f 18%, #0b1220 63%, #09213a);
+}
+
+body.theme-dashboard {
+    background-image:
+        radial-gradient(circle at 76% 21%, #00f5ff 0 3px, transparent 4px),
+        radial-gradient(circle at 88% 31%, #8b5cf6 0 3px, transparent 4px),
+        radial-gradient(circle at 72% 45%, #00bfff 0 3px, transparent 4px),
+        radial-gradient(circle at 91% 60%, #8b5cf6 0 3px, transparent 4px),
+        linear-gradient(28deg, transparent 49.8%, rgba(0, 191, 255, .14) 50%, transparent 50.2%),
+        linear-gradient(142deg, transparent 49.8%, rgba(139, 92, 246, .13) 50%, transparent 50.2%),
+        radial-gradient(ellipse at 82% 20%, rgba(139, 92, 246, .16), transparent 36%),
+        linear-gradient(135deg, #07111f, #0b1220 65%, #10102b);
+}
+
+body.theme-events {
+    background-image:
+        repeating-linear-gradient(0deg, transparent 0 34px, rgba(0, 245, 255, .13) 35px 36px, transparent 37px 52px),
+        repeating-linear-gradient(90deg, transparent 0 82px, rgba(0, 191, 255, .07) 83px 84px, transparent 85px 126px),
+        radial-gradient(ellipse at 83% 32%, rgba(0, 245, 255, .13), transparent 40%),
+        linear-gradient(135deg, #07111f, #0b1220 72%, #071b2b);
+}
+
+body.theme-threats {
+    background-image:
+        conic-gradient(from 220deg at 78% 45%, transparent 0deg 35deg, rgba(0, 245, 255, .17) 36deg 38deg, transparent 39deg 82deg, rgba(255, 120, 80, .16) 83deg 85deg, transparent 86deg),
+        radial-gradient(circle at 78% 45%, transparent 0 80px, rgba(0, 191, 255, .14) 81px 83px, transparent 84px 132px, rgba(0, 191, 255, .1) 133px 135px, transparent 136px),
+        radial-gradient(ellipse at 83% 38%, rgba(255, 104, 76, .11), transparent 37%),
+        linear-gradient(135deg, #07111f, #0b1220 70%, #101827);
+}
+
+body.theme-alerts {
+    background-image:
+        linear-gradient(30deg, transparent 49.7%, rgba(255, 120, 80, .13) 49.9% 50.1%, transparent 50.3%),
+        linear-gradient(150deg, transparent 49.7%, rgba(255, 120, 80, .13) 49.9% 50.1%, transparent 50.3%),
+        radial-gradient(circle at 82% 36%, transparent 0 78px, rgba(255, 120, 80, .18) 79px 81px, transparent 82px 128px, rgba(0, 191, 255, .12) 129px 131px, transparent 132px),
+        radial-gradient(ellipse at 84% 26%, rgba(255, 91, 91, .1), transparent 35%),
+        linear-gradient(135deg, #07111f, #0b1220 70%, #101723);
+}
+
+body.theme-incidents {
+    background-image:
+        radial-gradient(circle at 77% 23%, #8b5cf6 0 3px, transparent 4px),
+        radial-gradient(circle at 88% 38%, #00bfff 0 3px, transparent 4px),
+        radial-gradient(circle at 75% 59%, #8b5cf6 0 3px, transparent 4px),
+        radial-gradient(circle at 91% 74%, #ffca70 0 3px, transparent 4px),
+        linear-gradient(32deg, transparent 49.8%, rgba(139, 92, 246, .16) 50%, transparent 50.2%),
+        linear-gradient(145deg, transparent 49.8%, rgba(0, 191, 255, .13) 50%, transparent 50.2%),
+        radial-gradient(ellipse at 82% 18%, rgba(139, 92, 246, .15), transparent 37%),
+        linear-gradient(135deg, #07111f, #0b1220 68%, #13152b);
+}
+
+body.theme-forensics {
+    background-image:
+        repeating-radial-gradient(circle at 80% 47%, transparent 0 22px, rgba(139, 92, 246, .12) 23px 24px, transparent 25px 42px),
+        linear-gradient(90deg, transparent 79%, rgba(0, 191, 255, .11) 79.1% 79.3%, transparent 79.4%),
+        linear-gradient(0deg, transparent 46%, rgba(0, 191, 255, .1) 46.1% 46.3%, transparent 46.4%),
+        radial-gradient(ellipse at 82% 22%, rgba(139, 92, 246, .12), transparent 36%),
+        linear-gradient(135deg, #07111f, #0b1220 68%, #11132a);
+}
+
+body.theme-risk {
+    background-image:
+        conic-gradient(from 245deg at 81% 47%, rgba(0, 255, 156, .13) 0deg 72deg, transparent 73deg 103deg, rgba(255, 202, 112, .14) 104deg 152deg, transparent 153deg 180deg, rgba(255, 120, 133, .14) 181deg 224deg, transparent 225deg),
+        radial-gradient(circle at 81% 47%, #07111f 0 62px, transparent 64px),
+        repeating-linear-gradient(0deg, transparent 0 46px, rgba(0, 191, 255, .07) 47px 48px),
+        radial-gradient(ellipse at 83% 25%, rgba(0, 255, 156, .09), transparent 34%),
+        linear-gradient(135deg, #07111f, #0b1220 70%, #111c25);
+}
+
+body.theme-reports {
+    background-image:
+        linear-gradient(0deg, transparent 73%, rgba(0, 245, 255, .14) 73.2% 74%, transparent 74.2%),
+        linear-gradient(0deg, transparent 58%, rgba(139, 92, 246, .17) 58.2% 59%, transparent 59.2%),
+        linear-gradient(0deg, transparent 42%, rgba(0, 191, 255, .13) 42.2% 43%, transparent 43.2%),
+        linear-gradient(0deg, transparent 68%, rgba(0, 191, 255, .13) 68.2% 69%, transparent 69.2%),
+        radial-gradient(ellipse at 82% 18%, rgba(0, 191, 255, .12), transparent 36%),
+        linear-gradient(135deg, #07111f, #0b1220 66%, #11132b);
+    background-size: 100% 250px, 100% 250px, 100% 250px, 100% 250px, auto, auto;
+}
+
+body.theme-users {
+    background-image:
+        radial-gradient(circle at 77% 26%, #00f5ff 0 9px, transparent 10px),
+        radial-gradient(circle at 89% 37%, #8b5cf6 0 9px, transparent 10px),
+        radial-gradient(circle at 75% 57%, #00bfff 0 9px, transparent 10px),
+        radial-gradient(circle at 90% 72%, #00f5ff 0 9px, transparent 10px),
+        linear-gradient(30deg, transparent 49.8%, rgba(0, 191, 255, .14) 50%, transparent 50.2%),
+        linear-gradient(145deg, transparent 49.8%, rgba(139, 92, 246, .12) 50%, transparent 50.2%),
+        radial-gradient(ellipse at 82% 20%, rgba(0, 245, 255, .12), transparent 36%),
+        linear-gradient(135deg, #07111f, #0b1220 70%, #0b1b31);
+}
+
+body.theme-mobile-security {
+    background-image:
+        radial-gradient(circle at 82% 50%, transparent 0 95px, rgba(0, 245, 255, .16) 96px 98px, transparent 99px 142px, rgba(0, 191, 255, .11) 143px 145px, transparent 146px),
+        linear-gradient(90deg, transparent 79%, rgba(0, 191, 255, .12) 79.2% 79.5%, transparent 79.7%),
+        linear-gradient(0deg, transparent 35%, rgba(0, 191, 255, .08) 35.2% 35.5%, transparent 35.7%),
+        radial-gradient(ellipse at 82% 18%, rgba(0, 191, 255, .11), transparent 38%),
+        linear-gradient(135deg, #07111f, #0b1220 70%, #08172b);
+}
+
+@media (max-width: 760px) {
+    body[class*="theme-"]::after {
+        right: -32vw;
+        width: 84vw;
+        opacity: .45;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+@media print {
+    body[class*="theme-"] {
+        background: #fff !important;
+        color: #111 !important;
+    }
+
+    body[class*="theme-"]::before {
+        display: none !important;
+    }
+
+    body[class*="theme-"]::after {
+        display: none !important;
+    }
+}
